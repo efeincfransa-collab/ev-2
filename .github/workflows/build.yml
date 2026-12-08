@@ -28,7 +28,8 @@ jobs:
           rm -f test/widget_test.dart
           flutter pub add supabase_flutter image_picker flutter_local_notifications path_provider shared_preferences
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application#' android/app/src/main/AndroidManifest.xml
-          sed -i 's/compileSdk = .*/compileSdk = 37/g; s/compileSdk .*/compileSdk 37/g; s/targetSdk = .*/targetSdk = 37/g; s/targetSdk .*/targetSdk 37/g' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null || true
+          sed -i 's/compileSdk\s*=\s*.*/compileSdk = 37/g; s/compileSdk\s\+.*/compileSdk = 37/g; s/targetSdk\s*=\s*.*/targetSdk = 37/g; s/targetSdk\s\+.*/targetSdk = 37/g' android/app/build.gradle.kts
+          sed -i 's/compileSdk .*/compileSdk 37/g; s/targetSdk .*/targetSdk 37/g' android/app/build.gradle 2>/dev/null || true
           flutter build apk --release
 
       - uses: actions/upload-artifact@v4
