@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -12,7 +11,6 @@ const supabaseUrl = 'https://punsmeiaqmoqiaaajksb.supabase.co';
 const supabaseKey = 'sb_publishable_EyYDe4xgeOS2gOTUS9izCw_nk4QwNKL';
 
 SupabaseClient get sb => Supabase.instance.client;
-final FlutterLocalNotificationsPlugin notifications = FlutterLocalNotificationsPlugin();
 final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.system);
 
 void toast(BuildContext c, String m, {bool error = false}) {
@@ -29,35 +27,6 @@ void toast(BuildContext c, String m, {bool error = false}) {
 
 String ym(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}';
 
-Future<void> initNotifications() async {
-  if (kIsWeb) return;
-  const android = AndroidInitializationSettings('@mipmap/ic_launcher');
-  const settings = InitializationSettings(android: android);
-  await notifications.initialize(settings: settings);
-  await notifications
-      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-      ?.requestNotificationsPermission();
-}
-
-Future<void> showLocalNotification(String title, String body) async {
-  if (kIsWeb) return;
-  const details = NotificationDetails(
-    android: AndroidNotificationDetails(
-      'ev_isleri_channel',
-      'Ev İşleri Bildirimleri',
-      channelDescription: 'Yeni görev ve onay bildirimleri',
-      importance: Importance.max,
-      priority: Priority.high,
-    ),
-  );
-  await notifications.show(
-    id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-    title: title,
-    body: body,
-    notificationDetails: details,
-  );
-}
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
@@ -67,7 +36,6 @@ Future<void> main() async {
       : (savedTheme == 'light' ? ThemeMode.light : ThemeMode.system);
 
   await Supabase.initialize(url: supabaseUrl, anonKey: supabaseKey);
-  await initNotifications();
   runApp(const App());
 }
 
@@ -116,7 +84,6 @@ class Gate extends StatelessWidget {
       );
 }
 
-// ---------------- Giriş / Kayıt ----------------
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
   @override
@@ -294,7 +261,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-// ---------------- Profil yükleme ----------------
 class ProfileLoader extends StatefulWidget {
   const ProfileLoader({super.key});
   @override
@@ -348,7 +314,7 @@ class _ProfileLoaderState extends State<ProfileLoader> {
             return const Scaffold(body: Center(child: CircularProgressIndicator()));
           }
           return Home(
-            me: s.data!['me'] as Map<String, dynamic>,
+            me: Map<String, dynamic>.from(s.data!['me'] as Map),
             names: Map<String, String>.from(s.data!['names'] as Map),
             members: List>.from(s.data!['members'] as List),
           );
@@ -356,7 +322,6 @@ class _ProfileLoaderState extends State<ProfileLoader> {
       );
 }
 
-// ---------------- Ana ekran ----------------
 class Home extends StatefulWidget {
   final Map<String, dynamic> me;
   final Map<String, String> names;
@@ -371,8 +336,6 @@ class _HomeState extends State<Home> {
   late Stream<List>> tasksStream;
   DateTime month = DateTime.now();
   bool busy = false;
-  Set<String>? knownTaskIds;
-  Set<String>? knownPendingIds;
 
   bool get isParent => widget.me['role'] == 'anne';
   String get myId => sb.auth.currentUser!.id;
@@ -408,38 +371,6 @@ class _HomeState extends State<Home> {
         }
       }
     } catch (_) {}
-  }
-
-  void _checkNotifications(List> all) {
-    final currentOpenIds = all.where((t) => t['status'] == 'open').map((t) => t['id'] as String).toSet();
-    final currentPendingIds = all.where((t) => t['status'] == 'pending').map((t) => t['id'] as String).toSet();
-
-    if (knownTaskIds != null && !isParent) {
-      final newTasks = all.where((t) =>
-          t['status'] == 'open' &&
-          !knownTaskIds!.contains(t['id']) &&
-          t['rejected'] != true);
-      for (final t in newTasks) {
-        showLocalNotification(
-          'Yeni Görev Eklendi! 🧹',
-          '${t['title']} (${t['points']} puan)',
-        );
-      }
-    }
-
-    if (knownPendingIds != null && isParent) {
-      final newPending = all.where((t) =>
-          t['status'] == 'pending' && !knownPendingIds!.contains(t['id']));
-      for (final t in newPending) {
-        showLocalNotification(
-          'Onay Bekleyen Görev 📸',
-          '${nameOf(t['done_by'])}:${t['title']}',
-        );
-      }
-    }
-
-    knownTaskIds = currentOpenIds;
-    knownPendingIds = currentPendingIds;
   }
 
   Future<void> _changeTheme(ThemeMode mode) async {
@@ -896,7 +827,7 @@ class _HomeState extends State<Home> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Expanded(
-                      child: Text('${t['title']} •${nameOf(t['done_by'])}',
+                      child: Text('${t['title']} • ${nameOf(t['done_by'])}',
                           style: const TextStyle(fontWeight: FontWeight.w600)),
                     ),
                     IconButton(
@@ -949,7 +880,6 @@ class _HomeState extends State<Home> {
           if (snap.hasError) return Center(child: Text('Hata: ${snap.error}'));
           if (!snap.hasData) return const Center(child: CircularProgressIndicator());
           final all = snap.data!;
-          WidgetsBinding.instance.addPostFrameCallback((_) => _checkNotifications(all));
 
           final open = all.where((t) => t['status'] == 'open').toList();
           final pending = all
@@ -1008,4 +938,29 @@ class _HomeState extends State<Home> {
 
 class PhotoView extends StatelessWidget {
   final String path;
-  const
+  const PhotoView(this.path, {super.key});
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String>(
+        future: sb.storage.from('photos').createSignedUrl(path, 3600),
+        builder: (_, s) {
+          if (s.hasError) {
+            return Container(
+              height: 100,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Text('Fotoğraf süresi dolmuş veya kaldırılmış'),
+            );
+          }
+          if (!s.hasData) {
+            return const SizedBox(height: 180, child: Center(child: CircularProgressIndicator()));
+          }
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.network(s.data!, height: 220, width: double.infinity, fit: BoxFit.cover),
+          );
+        },
+      );
+}
