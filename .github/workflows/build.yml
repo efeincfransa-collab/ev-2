@@ -44,3 +44,6 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+```[cite: 1, 4]
+
+İkisini kaydedip `main` dalına attığında yeni iş akışı başlayacak[cite: 1].
