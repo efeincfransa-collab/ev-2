@@ -47,7 +47,7 @@ class App extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: themeNotifier,
       builder: (_, mode, _) => MaterialApp(
-        title: 'Ev İşleri Yarışı',
+        title: 'Ev Isleri Yarisi',
         debugShowCheckedModeBanner: false,
         themeMode: mode,
         theme: ThemeData(
@@ -101,15 +101,15 @@ class _LoginPageState extends State<LoginPage> {
     final mail = email.text.trim();
     final pw = pass.text;
     if (mail.isEmpty || pw.length < 6) {
-      toast(context, 'Geçerli bir e-posta ve en az 6 karakterli şifre gir.', error: true);
+      toast(context, 'Gecerli bir e-posta ve en az 6 karakterli sifre gir.', error: true);
       return;
     }
     if (register && name.text.trim().isEmpty) {
-      toast(context, 'Lütfen adını gir.', error: true);
+      toast(context, 'Lutfen adini gir.', error: true);
       return;
     }
     if (register && !newFamily && code.text.trim().isEmpty) {
-      toast(context, 'Lütfen ebeveynden aldığın aile kodunu gir.', error: true);
+      toast(context, 'Lutfen ebeveynden aldigin aile kodunu gir.', error: true);
       return;
     }
 
@@ -130,13 +130,13 @@ class _LoginPageState extends State<LoginPage> {
     } on AuthException catch (e) {
       String msg = e.message;
       if (msg.toLowerCase().contains('already registered')) {
-        msg = 'Bu e-posta adresiyle zaten bir hesap kayıtlı!';
+        msg = 'Bu e-posta adresiyle zaten bir hesap kayitli!';
       } else if (msg.toLowerCase().contains('invalid login')) {
-        msg = 'E-posta veya şifre hatalı.';
+        msg = 'E-posta veya sifre hatali.';
       }
       if (mounted) toast(context, msg, error: true);
     } catch (e) {
-      if (mounted) toast(context, 'İşlem başarısız: $e', error: true);
+      if (mounted) toast(context, 'Islem basarisiz: $e', error: true);
     }
     if (mounted) setState(() => busy = false);
   }
@@ -161,13 +161,13 @@ class _LoginPageState extends State<LoginPage> {
                       child: const Text('🏠', style: TextStyle(fontSize: 36)),
                     ),
                     const SizedBox(height: 12),
-                    Text('Ev İşleri Yarışı',
+                    Text('Ev Isleri Yarisi',
                         style: Theme.of(context)
                             .textTheme
                             .headlineSmall
                             ?.copyWith(fontWeight: FontWeight.bold)),
                     Text(
-                      register ? 'Yeni hesap oluştur' : 'Aile hesabına giriş yap',
+                      register ? 'Yeni hesap olustur' : 'Aile hesabina giris yap',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cs.outline),
                     ),
                     const SizedBox(height: 20),
@@ -175,7 +175,7 @@ class _LoginPageState extends State<LoginPage> {
                       TextField(
                         controller: name,
                         decoration: const InputDecoration(
-                          labelText: 'Adın',
+                          labelText: 'Adin',
                           prefixIcon: Icon(Icons.person_outline),
                           border: OutlineInputBorder(),
                         ),
@@ -192,7 +192,7 @@ class _LoginPageState extends State<LoginPage> {
                             ButtonSegment(
                                 value: false,
                                 icon: Icon(Icons.child_care),
-                                label: Text('Çocuğum')),
+                                label: Text('Cocugum')),
                           ],
                           selected: {newFamily},
                           onSelectionChanged: (s) => setState(() => newFamily = s.first),
@@ -226,7 +226,7 @@ class _LoginPageState extends State<LoginPage> {
                       controller: pass,
                       obscureText: true,
                       decoration: const InputDecoration(
-                        labelText: 'Şifre (en az 6 karakter)',
+                        labelText: 'Sifre (en az 6 karakter)',
                         prefixIcon: Icon(Icons.lock_outline),
                         border: OutlineInputBorder(),
                       ),
@@ -242,13 +242,13 @@ class _LoginPageState extends State<LoginPage> {
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(strokeWidth: 2))
-                            : Text(register ? 'Kayıt Ol' : 'Giriş Yap'),
+                            : Text(register ? 'Kayit Ol' : 'Giris Yap'),
                       ),
                     ),
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: () => setState(() => register = !register),
-                      child: Text(register ? 'Hesabım var, giriş yap' : 'Hesabım yok, kayıt ol'),
+                      child: Text(register ? 'Hesabim var, giris yap' : 'Hesabim yok, kayit ol'),
                     ),
                   ]),
                 ),
@@ -268,10 +268,10 @@ class ProfileLoader extends StatefulWidget {
 }
 
 class _ProfileLoaderState extends State<ProfileLoader> {
-  late final Future> future = load();
+  late final future = load();
 
-  Future> load() async {
-    final rows = List>.from(await sb.from('profiles').select());
+  Future load() async {
+    final rows = List.from(await sb.from('profiles').select());
     final me = rows.firstWhere((p) => p['id'] == sb.auth.currentUser!.id);
 
     final nameCounts = <String, int>{};
@@ -296,16 +296,16 @@ class _ProfileLoaderState extends State<ProfileLoader> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder>(
+  Widget build(BuildContext context) => FutureBuilder(
         future: future,
         builder: (context, s) {
           if (s.hasError) {
             return Scaffold(
               body: Center(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text('Profil yüklenemedi: ${s.error}'),
+                  Text('Profil yuklenemedi: ${s.error}'),
                   const SizedBox(height: 12),
-                  FilledButton(onPressed: () => sb.auth.signOut(), child: const Text('Çıkış yap')),
+                  FilledButton(onPressed: () => sb.auth.signOut(), child: const Text('Cikis yap')),
                 ]),
               ),
             );
@@ -313,19 +313,20 @@ class _ProfileLoaderState extends State<ProfileLoader> {
           if (!s.hasData) {
             return const Scaffold(body: Center(child: CircularProgressIndicator()));
           }
+          final d = s.data as Map;
           return Home(
-            me: Map<String, dynamic>.from(s.data!['me'] as Map),
-            names: Map<String, String>.from(s.data!['names'] as Map),
-            members: List>.from(s.data!['members'] as List),
+            me: Map.from(d['me'] as Map),
+            names: Map<String, String>.from(d['names'] as Map),
+            members: List.from(d['members'] as List),
           );
         },
       );
 }
 
 class Home extends StatefulWidget {
-  final Map<String, dynamic> me;
+  final Map me;
   final Map<String, String> names;
-  final List> members;
+  final List members;
   const Home({super.key, required this.me, required this.names, required this.members});
 
   @override
@@ -333,28 +334,29 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  late Stream<List>> tasksStream;
+  late var tasksStream = _createStream();
   DateTime month = DateTime.now();
   bool busy = false;
 
   bool get isParent => widget.me['role'] == 'anne';
   String get myId => sb.auth.currentUser!.id;
   String nameOf(String? id) =>
-      id == null ? '' : (id == myId ? 'Ben' : (widget.names[id] ?? 'Üye'));
+      id == null ? '' : (id == myId ? 'Ben' : (widget.names[id] ?? 'Uye'));
 
   @override
   void initState() {
     super.initState();
-    _initStream();
     _cleanupExpiredPhotos();
   }
 
-  void _initStream() {
-    tasksStream = sb
-        .from('tasks')
-        .stream(primaryKey: ['id'])
-        .eq('family_code', widget.me['family_code'])
-        .order('created_at', ascending: false);
+  Stream _createStream() => sb
+      .from('tasks')
+      .stream(primaryKey: ['id'])
+      .eq('family_code', widget.me['family_code'])
+      .order('created_at', ascending: false);
+
+  void _resetStream() {
+    setState(() => tasksStream = _createStream());
   }
 
   Future<void> _cleanupExpiredPhotos() async {
@@ -388,14 +390,14 @@ class _HomeState extends State<Home> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Yeni Görev Ekle'),
+        title: const Text('Yeni Gorev Ekle'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(
             controller: t,
             autofocus: true,
             decoration: const InputDecoration(
-              labelText: 'Görev adı',
-              hintText: 'Örn: Odanı topla',
+              labelText: 'Gorev adi',
+              hintText: 'Orn: Odani topla',
               border: OutlineInputBorder(),
             ),
           ),
@@ -410,7 +412,7 @@ class _HomeState extends State<Home> {
           ),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('İptal')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Iptal')),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Ekle')),
         ],
       ),
@@ -422,13 +424,13 @@ class _HomeState extends State<Home> {
         'title': t.text.trim(),
         'points': int.tryParse(p.text) ?? 5,
       });
-      if (mounted) toast(context, 'Görev eklendi!');
+      if (mounted) toast(context, 'Gorev eklendi!');
     } catch (e) {
-      if (mounted) toast(context, 'Görev eklenemedi: $e', error: true);
+      if (mounted) toast(context, 'Gorev eklenemedi: $e', error: true);
     }
   }
 
-  Future<void> submit(Map<String, dynamic> t) async {
+  Future<void> submit(Map t) async {
     final x = await ImagePicker().pickImage(
       source: kIsWeb ? ImageSource.gallery : ImageSource.camera,
       maxWidth: 800,
@@ -459,14 +461,14 @@ class _HomeState extends State<Home> {
         'reject_reason': null,
       }).eq('id', t['id']);
 
-      if (mounted) toast(context, 'Fotoğraf yüklendi ve ebeveyn onayına gönderildi!');
+      if (mounted) toast(context, 'Fotograf yuklendi ve ebeveyn onayina gonderildi!');
     } catch (e) {
-      if (mounted) toast(context, 'Gönderilemedi: $e', error: true);
+      if (mounted) toast(context, 'Gonderilemedi: $e', error: true);
     }
     if (mounted) setState(() => busy = false);
   }
 
-  Future<void> approve(Map<String, dynamic> t) async {
+  Future<void> approve(Map t) async {
     setState(() => busy = true);
     try {
       await sb.from('tasks').update({
@@ -475,21 +477,21 @@ class _HomeState extends State<Home> {
         'rejected': false,
         'reject_reason': null,
       }).eq('id', t['id']);
-      if (mounted) toast(context, 'Görev onaylandı, puan eklendi!');
+      if (mounted) toast(context, 'Gorev onaylandi, puan eklendi!');
     } catch (e) {
-      if (mounted) toast(context, 'Onaylama hatası: $e', error: true);
+      if (mounted) toast(context, 'Onaylama hatasi: $e', error: true);
     }
     if (mounted) setState(() => busy = false);
   }
 
-  Future<void> reject(Map<String, dynamic> t) async {
+  Future<void> reject(Map t) async {
     final reasonCtrl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Görevi Reddet'),
+        title: const Text('Gorevi Reddet'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('Neden reddedildiğini yazarsan çocuk düzeltebilir:'),
+          const Text('Neden reddedildigini yazarsan cocuk duzeltebilir:'),
           const SizedBox(height: 12),
           TextField(
             controller: reasonCtrl,
@@ -497,13 +499,13 @@ class _HomeState extends State<Home> {
             maxLines: 2,
             decoration: const InputDecoration(
               labelText: 'Reddetme nedeni',
-              hintText: 'Örn: Masa üzeri tam toplanmamış',
+              hintText: 'Orn: Masa uzeri tam toplanmamis',
               border: OutlineInputBorder(),
             ),
           ),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('İptal')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Iptal')),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Theme.of(c).colorScheme.error),
             onPressed: () => Navigator.pop(c, true),
@@ -517,7 +519,7 @@ class _HomeState extends State<Home> {
     setState(() => busy = true);
     try {
       final reason = reasonCtrl.text.trim().isEmpty
-          ? 'Ebeveyn tarafından reddedildi'
+          ? 'Ebeveyn tarafindan reddedildi'
           : reasonCtrl.text.trim();
 
       if (t['photo_path'] != null && t['keep_photo'] != true) {
@@ -535,14 +537,14 @@ class _HomeState extends State<Home> {
         'reject_reason': reason,
       }).eq('id', t['id']);
 
-      if (mounted) toast(context, 'Görev reddedildi ve tekrar açıldı.');
+      if (mounted) toast(context, 'Gorev reddedildi ve tekrar acildi.');
     } catch (e) {
-      if (mounted) toast(context, 'Reddetme hatası: $e', error: true);
+      if (mounted) toast(context, 'Reddetme hatasi: $e', error: true);
     }
     if (mounted) setState(() => busy = false);
   }
 
-  Future<void> toggleKeepPhoto(Map<String, dynamic> t) async {
+  Future<void> toggleKeepPhoto(Map t) async {
     final nextVal = !(t['keep_photo'] == true);
     try {
       await sb.from('tasks').update({
@@ -555,16 +557,16 @@ class _HomeState extends State<Home> {
         toast(
           context,
           nextVal
-              ? 'Fotoğraf kalıcı olarak saklandı (24 saatte silinmeyecek).'
-              : 'Kalıcı saklama kaldırıldı (24 saat sonra silinecek).',
+              ? 'Fotograf kalici olarak saklandi (24 saatte silinmeyecek).'
+              : 'Kalici saklama kaldirildi (24 saat sonra silinecek).',
         );
       }
     } catch (e) {
-      if (mounted) toast(context, 'İşlem başarısız: $e', error: true);
+      if (mounted) toast(context, 'Islem basarisiz: $e', error: true);
     }
   }
 
-  Future<void> remove(Map<String, dynamic> t) async {
+  Future<void> remove(Map t) async {
     try {
       if (t['photo_path'] != null) {
         try {
@@ -572,7 +574,7 @@ class _HomeState extends State<Home> {
         } catch (_) {}
       }
       await sb.from('tasks').delete().eq('id', t['id']);
-      if (mounted) toast(context, 'Görev silindi.');
+      if (mounted) toast(context, 'Gorev silindi.');
     } catch (e) {
       if (mounted) toast(context, 'Silinemedi: $e', error: true);
     }
@@ -618,7 +620,7 @@ class _HomeState extends State<Home> {
         ),
       );
 
-  Widget openCard(Map<String, dynamic> t) {
+  Widget openCard(Map t) {
     final isRejected = t['rejected'] == true;
     final reason = t['reject_reason']?.toString();
     return Card(
@@ -672,7 +674,7 @@ class _HomeState extends State<Home> {
               FilledButton.icon(
                 onPressed: busy ? null : () => submit(t),
                 icon: const Icon(Icons.photo_camera, size: 18),
-                label: Text(isRejected ? 'Tekrar Çek & Gönder' : 'Yaptım'),
+                label: Text(isRejected ? 'Tekrar Cek & Gonder' : 'Yaptim'),
               ),
           ]),
         ]),
@@ -680,7 +682,7 @@ class _HomeState extends State<Home> {
     );
   }
 
-  Widget pendingCard(Map<String, dynamic> t) {
+  Widget pendingCard(Map t) {
     final kept = t['keep_photo'] == true;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -715,14 +717,14 @@ class _HomeState extends State<Home> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  kept ? 'Kalıcı anı olarak saklandı' : 'Sunucudan 24 saat sonra silinecek',
+                  kept ? 'Kalici ani olarak saklandi' : 'Sunucudan 24 saat sonra silinecek',
                   style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline),
                 ),
               ),
               TextButton.icon(
                 onPressed: () => toggleKeepPhoto(t),
                 icon: Icon(kept ? Icons.bookmark : Icons.bookmark_border, size: 18),
-                label: Text(kept ? 'Saklandı' : 'Fotoğrafı Sakla'),
+                label: Text(kept ? 'Saklandi' : 'Fotografi Sakla'),
               ),
             ]),
           ],
@@ -749,7 +751,7 @@ class _HomeState extends State<Home> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
               const SizedBox(width: 8),
-              Text('Ebeveyn onayı bekleniyor…',
+              Text('Ebeveyn onayi bekleniyor…',
                   style: TextStyle(color: Theme.of(context).colorScheme.outline)),
             ]),
         ]),
@@ -757,7 +759,7 @@ class _HomeState extends State<Home> {
     );
   }
 
-  Widget board(List> all) {
+  Widget board(List all) {
     final m = ym(month);
     final sums = <String, int>{};
     for (final t in all) {
@@ -781,16 +783,16 @@ class _HomeState extends State<Home> {
             icon: const Icon(Icons.chevron_right),
             onPressed: () => setState(() => month = DateTime(month.year, month.month + 1))),
       ]),
-      if (list.isEmpty) empty('Bu ay henüz onaylanmış görev yok.'),
+      if (list.isEmpty) empty('Bu ay henuz onaylanmis gorev yok.'),
       if (list.isNotEmpty)
         Card(
           color: Colors.amber.shade200,
           child: ListTile(
             leading: const Text('🏆', style: TextStyle(fontSize: 28)),
-            title: Text('Ayın Lideri: ${nameOf(list.first.key)}',
+            title: Text('Ayin Lideri: ${nameOf(list.first.key)}',
                 style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
             subtitle:
-                Text('${list.first.value} puan topladı', style: const TextStyle(color: Colors.black87)),
+                Text('${list.first.value} puan topladi', style: const TextStyle(color: Colors.black87)),
           ),
         ),
       for (var i = 0; i < list.length; i++)
@@ -819,7 +821,7 @@ class _HomeState extends State<Home> {
           ),
         ),
       if (savedPhotos.isNotEmpty) ...[
-        heading('Saklanan Anı Fotoğrafları (${savedPhotos.length})', Icons.photo_library_outlined),
+        heading('Saklanan Ani Fotograflari (${savedPhotos.length})', Icons.photo_library_outlined),
         ...savedPhotos.map((t) => Card(
               margin: const EdgeInsets.only(bottom: 10),
               child: Padding(
@@ -831,7 +833,7 @@ class _HomeState extends State<Home> {
                           style: const TextStyle(fontWeight: FontWeight.w600)),
                     ),
                     IconButton(
-                      tooltip: 'Kalıcı saklamayı kaldır',
+                      tooltip: 'Kalici saklamayi kaldir',
                       icon: const Icon(Icons.bookmark, color: Colors.amber),
                       onPressed: () => toggleKeepPhoto(t),
                     ),
@@ -851,17 +853,17 @@ class _HomeState extends State<Home> {
         title: Text(isParent ? '🏠 Ebeveyn Paneli' : '🏠 ${widget.me['name']}'),
         actions: [
           PopupMenuButton<ThemeMode>(
-            tooltip: 'Tema Seç',
+            tooltip: 'Tema Sec',
             icon: const Icon(Icons.brightness_6_outlined),
             onSelected: _changeTheme,
             itemBuilder: (_) => const [
-              PopupMenuItem(value: ThemeMode.system, child: Text('Sistem Teması')),
-              PopupMenuItem(value: ThemeMode.light, child: Text('Açık Tema')),
+              PopupMenuItem(value: ThemeMode.system, child: Text('Sistem Temasi')),
+              PopupMenuItem(value: ThemeMode.light, child: Text('Acik Tema')),
               PopupMenuItem(value: ThemeMode.dark, child: Text('Koyu Tema')),
             ],
           ),
           IconButton(
-            tooltip: 'Çıkış Yap',
+            tooltip: 'Cikis Yap',
             icon: const Icon(Icons.logout),
             onPressed: () => sb.auth.signOut(),
           ),
@@ -871,15 +873,15 @@ class _HomeState extends State<Home> {
           ? FloatingActionButton.extended(
               onPressed: addDialog,
               icon: const Icon(Icons.add),
-              label: const Text('Görev Ekle'),
+              label: const Text('Gorev Ekle'),
             )
           : null,
-      body: StreamBuilder<List>>(
+      body: StreamBuilder(
         stream: tasksStream,
         builder: (context, snap) {
           if (snap.hasError) return Center(child: Text('Hata: ${snap.error}'));
           if (!snap.hasData) return const Center(child: CircularProgressIndicator());
-          final all = snap.data!;
+          final all = List.from(snap.data as List);
 
           final open = all.where((t) => t['status'] == 'open').toList();
           final pending = all
@@ -889,7 +891,7 @@ class _HomeState extends State<Home> {
           return RefreshIndicator(
             onRefresh: () async {
               await _cleanupExpiredPhotos();
-              setState(() => _initStream());
+              _resetStream();
             },
             child: ListView(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 96),
@@ -900,27 +902,27 @@ class _HomeState extends State<Home> {
                       leading: const Icon(Icons.family_restroom),
                       title: Text('Aile Kodu: ${widget.me['family_code']}',
                           style: const TextStyle(fontWeight: FontWeight.bold)),
-                      subtitle: Text('Aile üyeleri: ${widget.names.values.join(', ')}'),
+                      subtitle: Text('Aile uyeleri: ${widget.names.values.join(', ')}'),
                       trailing: IconButton(
                         tooltip: 'Kodu Kopyala',
                         icon: const Icon(Icons.copy),
                         onPressed: () {
                           Clipboard.setData(ClipboardData(text: widget.me['family_code']));
-                          toast(context, 'Aile kodu kopyalandı!');
+                          toast(context, 'Aile kodu kopyalandi!');
                         },
                       ),
                     ),
                   ),
                 if (isParent) ...[
                   heading('Onay Bekleyenler (${pending.length})', Icons.pending_actions),
-                  if (pending.isEmpty) empty('Şu an onay bekleyen görev yok.'),
+                  if (pending.isEmpty) empty('Su an onay bekleyen gorev yok.'),
                   ...pending.map(pendingCard),
                 ],
                 heading(
-                  '${isParent ? 'Açık Görevler' : 'Yapılacak Görevler'} (${open.length})',
+                  '${isParent ? 'Acik Gorevler' : 'Yapilacak Gorevler'} (${open.length})',
                   Icons.checklist_rounded,
                 ),
-                if (open.isEmpty) empty('Şu an açık görev yok.'),
+                if (open.isEmpty) empty('Su an acik gorev yok.'),
                 ...open.map(openCard),
                 if (!isParent && pending.isNotEmpty) ...[
                   heading('Onay Bekleyenlerim (${pending.length})', Icons.hourglass_top),
@@ -951,7 +953,7 @@ class PhotoView extends StatelessWidget {
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text('Fotoğraf süresi dolmuş veya kaldırılmış'),
+              child: const Text('Fotograf suresi dolmus veya kaldirilmis'),
             );
           }
           if (!s.hasData) {
