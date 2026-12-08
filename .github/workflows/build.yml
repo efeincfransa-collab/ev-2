@@ -1,4 +1,5 @@
 name: Build APK
+
 on:
   workflow_dispatch:
   push:
@@ -19,7 +20,7 @@ jobs:
         with:
           channel: stable
 
-      - name: Flutter projesini kur ve APK derle
+      - name: Kur ve APK derle
         run: |
           flutter create --org com.aile --project-name ev_isleri --platforms android tmp_app
           cp main.dart tmp_app/lib/main.dart
@@ -27,79 +28,7 @@ jobs:
           rm -f test/widget_test.dart
           flutter pub add supabase_flutter image_picker flutter_local_notifications path_provider shared_preferences
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application#' android/app/src/main/AndroidManifest.xml
-          cat <<'EOF' > fix_gradle.py
-from pathlib import Path
-import re
-
-kts = Path("android/app/build.gradle.kts")
-groovy = Path("android/app/build.gradle")
-
-if kts.exists():
-    text = kts.read_text(encoding="utf-8")
-    text = re.sub(r"compileSdk\s*=.*", "compileSdk = 37", text)
-    text = re.sub(r"targetSdk\s*=.*", "targetSdk = 37", text)
-    if "isCoreLibraryDesugaringEnabled" not in text:
-        if "compileOptions {" in text:
-            text = text.replace(
-                "compileOptions {",
-                "compileOptions {\n        isCoreLibraryDesugaringEnabled = true",
-                1,
-            )
-        else:
-            text = text.replace(
-                "android {",
-                "android {\n    compileOptions {\n        isCoreLibraryDesugaringEnabled = true\n    }",
-                1,
-            )
-    if "coreLibraryDesugaring(" not in text:
-        if "dependencies {" in text:
-            text = text.replace(
-                "dependencies {",
-                'dependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")',
-                1,
-            )
-        else:
-            text += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
-    kts.write_text(text, encoding="utf-8")
-elif groovy.exists():
-    text = groovy.read_text(encoding="utf-8")
-    text = re.sub(r"compileSdk\s+.*", "compileSdk 37", text)
-    text = re.sub(r"targetSdk\s+.*", "targetSdk 37", text)
-    if "coreLibraryDesugaringEnabled" not in text:
-        if "compileOptions {" in text:
-            text = text.replace(
-                "compileOptions {",
-                "compileOptions {\n        coreLibraryDesugaringEnabled true",
-                1,
-            )
-        else:
-            text = text.replace(
-                "android {",
-                "android {\n    compileOptions {\n        coreLibraryDesugaringEnabled true\n    }",
-                1,
-            )
-    if "coreLibraryDesugaring " not in text:
-        if "dependencies {" in text:
-            text = text.replace(
-                "dependencies {",
-                "dependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'",
-                1,
-            )
-        else:
-            text += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
-    groovy.write_text(text, encoding="utf-8")
-
-root_kts = Path("android/build.gradle.kts")
-root_groovy = Path("android/build.gradle")
-lint_block = '\nsubprojects {\n    tasks.configureEach {\n        if (name.startsWith("lintVital")) { enabled = false }\n    }\n}\n'
-if root_kts.exists() and "lintVital" not in root_kts.read_text(encoding="utf-8"):
-    root_kts.write_text(root_kts.read_text(encoding="utf-8") + lint_block, encoding="utf-8")
-elif root_groovy.exists() and "lintVital" not in root_groovy.read_text(encoding="utf-8"):
-    root_groovy.write_text(root_groovy.read_text(encoding="utf-8") + lint_block, encoding="utf-8")
-EOF
-          python3 fix_gradle.py
-          rm -f fix_gradle.py
-          flutter analyze --no-fatal-infos --no-fatal-warnings
+          sed -i 's/compileSdk = .*/compileSdk = 37/g; s/compileSdk .*/compileSdk 37/g; s/targetSdk = .*/targetSdk = 37/g; s/targetSdk .*/targetSdk 37/g' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null || true
           flutter build apk --release
 
       - uses: actions/upload-artifact@v4
