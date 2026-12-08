@@ -430,7 +430,7 @@ class _HomeState extends State<Home> {
     }
   }
 
-  Future<void> submit(Map t) async {
+  Future<void> submit(dynamic t) async {
     final x = await ImagePicker().pickImage(
       source: kIsWeb ? ImageSource.gallery : ImageSource.camera,
       maxWidth: 800,
@@ -468,7 +468,7 @@ class _HomeState extends State<Home> {
     if (mounted) setState(() => busy = false);
   }
 
-  Future<void> approve(Map t) async {
+  Future<void> approve(dynamic t) async {
     setState(() => busy = true);
     try {
       await sb.from('tasks').update({
@@ -484,7 +484,7 @@ class _HomeState extends State<Home> {
     if (mounted) setState(() => busy = false);
   }
 
-  Future<void> reject(Map t) async {
+  Future<void> reject(dynamic t) async {
     final reasonCtrl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
@@ -544,7 +544,7 @@ class _HomeState extends State<Home> {
     if (mounted) setState(() => busy = false);
   }
 
-  Future<void> toggleKeepPhoto(Map t) async {
+  Future<void> toggleKeepPhoto(dynamic t) async {
     final nextVal = !(t['keep_photo'] == true);
     try {
       await sb.from('tasks').update({
@@ -566,7 +566,7 @@ class _HomeState extends State<Home> {
     }
   }
 
-  Future<void> remove(Map t) async {
+  Future<void> remove(dynamic t) async {
     try {
       if (t['photo_path'] != null) {
         try {
@@ -620,7 +620,7 @@ class _HomeState extends State<Home> {
         ),
       );
 
-  Widget openCard(Map t) {
+  Widget openCard(dynamic t) {
     final isRejected = t['rejected'] == true;
     final reason = t['reject_reason']?.toString();
     return Card(
@@ -682,7 +682,7 @@ class _HomeState extends State<Home> {
     );
   }
 
-  Widget pendingCard(Map t) {
+  Widget pendingCard(dynamic t) {
     final kept = t['keep_photo'] == true;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
