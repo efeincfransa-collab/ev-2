@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -30,6 +30,7 @@ void toast(BuildContext c, String m, {bool error = false}) {
 String ym(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}';
 
 Future<void> initNotifications() async {
+  if (kIsWeb) return;
   const android = AndroidInitializationSettings('@mipmap/ic_launcher');
   const settings = InitializationSettings(android: android);
   await notifications.initialize(settings: settings);
@@ -39,6 +40,7 @@ Future<void> initNotifications() async {
 }
 
 Future<void> showLocalNotification(String title, String body) async {
+  if (kIsWeb) return;
   const details = NotificationDetails(
     android: AndroidNotificationDetails(
       'ev_isleri_channel',
@@ -300,10 +302,10 @@ class ProfileLoader extends StatefulWidget {
 }
 
 class _ProfileLoaderState extends State<ProfileLoader> {
-  late final Future<Map<String, dynamic>> future = load();
+  late final Future> future = load();
 
-  Future<Map<String, dynamic>> load() async {
-    final rows = List<Map<String, dynamic>>.from(await sb.from('profiles').select());
+  Future> load() async {
+    final rows = List>.from(await sb.from('profiles').select());
     final me = rows.firstWhere((p) => p['id'] == sb.auth.currentUser!.id);
 
     final nameCounts = <String, int>{};
@@ -328,7 +330,7 @@ class _ProfileLoaderState extends State<ProfileLoader> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
+  Widget build(BuildContext context) => FutureBuilder>(
         future: future,
         builder: (context, s) {
           if (s.hasError) {
@@ -348,7 +350,7 @@ class _ProfileLoaderState extends State<ProfileLoader> {
           return Home(
             me: s.data!['me'] as Map<String, dynamic>,
             names: Map<String, String>.from(s.data!['names'] as Map),
-            members: List<Map<String, dynamic>>.from(s.data!['members'] as List),
+            members: List>.from(s.data!['members'] as List),
           );
         },
       );
@@ -358,7 +360,7 @@ class _ProfileLoaderState extends State<ProfileLoader> {
 class Home extends StatefulWidget {
   final Map<String, dynamic> me;
   final Map<String, String> names;
-  final List<Map<String, dynamic>> members;
+  final List> members;
   const Home({super.key, required this.me, required this.names, required this.members});
 
   @override
@@ -366,7 +368,7 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  late Stream<List<Map<String, dynamic>>> tasksStream;
+  late Stream<List>> tasksStream;
   DateTime month = DateTime.now();
   bool busy = false;
   Set<String>? knownTaskIds;
@@ -408,7 +410,7 @@ class _HomeState extends State<Home> {
     } catch (_) {}
   }
 
-  void _checkNotifications(List<Map<String, dynamic>> all) {
+  void _checkNotifications(List> all) {
     final currentOpenIds = all.where((t) => t['status'] == 'open').map((t) => t['id'] as String).toSet();
     final currentPendingIds = all.where((t) => t['status'] == 'pending').map((t) => t['id'] as String).toSet();
 
@@ -431,7 +433,7 @@ class _HomeState extends State<Home> {
       for (final t in newPending) {
         showLocalNotification(
           'Onay Bekleyen Görev 📸',
-          '${nameOf(t['done_by'])}: ${t['title']}',
+          '${nameOf(t['done_by'])}:${t['title']}',
         );
       }
     }
@@ -497,23 +499,22 @@ class _HomeState extends State<Home> {
 
   Future<void> submit(Map<String, dynamic> t) async {
     final x = await ImagePicker().pickImage(
-      source: ImageSource.camera,
+      source: kIsWeb ? ImageSource.gallery : ImageSource.camera,
       maxWidth: 800,
       imageQuality: 65,
     );
     if (x == null) return;
     setState(() => busy = true);
     try {
-      final appDir = await getApplicationDocumentsDirectory();
-      final localDir = Directory('${appDir.path}/gorev_fotograflari');
-      if (!await localDir.exists()) {
-        await localDir.create(recursive: true);
-      }
+      final Uint8List bytes = await x.readAsBytes();
       final fileName = '${t['id']}_${DateTime.now().millisecondsSinceEpoch}.jpg';
-      final localFile = await File(x.path).copy('${localDir.path}/$fileName');
-
       final storagePath = '${widget.me['family_code']}/$fileName';
-      await sb.storage.from('photos').upload(storagePath, localFile);
+
+      await sb.storage.from('photos').uploadBinary(
+            storagePath,
+            bytes,
+            fileOptions: const FileOptions(contentType: 'image/jpeg'),
+          );
 
       final expiresAt = DateTime.now().toUtc().add(const Duration(hours: 24)).toIso8601String();
 
@@ -527,7 +528,7 @@ class _HomeState extends State<Home> {
         'reject_reason': null,
       }).eq('id', t['id']);
 
-      if (mounted) toast(context, 'Cihazına kaydedildi ve ebeveyn onayına gönderildi!');
+      if (mounted) toast(context, 'Fotoğraf yüklendi ve ebeveyn onayına gönderildi!');
     } catch (e) {
       if (mounted) toast(context, 'Gönderilemedi: $e', error: true);
     }
@@ -825,7 +826,7 @@ class _HomeState extends State<Home> {
     );
   }
 
-  Widget board(List<Map<String, dynamic>> all) {
+  Widget board(List> all) {
     final m = ym(month);
     final sums = <String, int>{};
     for (final t in all) {
@@ -895,7 +896,7 @@ class _HomeState extends State<Home> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Expanded(
-                      child: Text('${t['title']} • ${nameOf(t['done_by'])}',
+                      child: Text('${t['title']} •${nameOf(t['done_by'])}',
                           style: const TextStyle(fontWeight: FontWeight.w600)),
                     ),
                     IconButton(
@@ -942,7 +943,7 @@ class _HomeState extends State<Home> {
               label: const Text('Görev Ekle'),
             )
           : null,
-      body: StreamBuilder<List<Map<String, dynamic>>>(
+      body: StreamBuilder<List>>(
         stream: tasksStream,
         builder: (context, snap) {
           if (snap.hasError) return Center(child: Text('Hata: ${snap.error}'));
@@ -1007,29 +1008,4 @@ class _HomeState extends State<Home> {
 
 class PhotoView extends StatelessWidget {
   final String path;
-  const PhotoView(this.path, {super.key});
-  @override
-  Widget build(BuildContext context) => FutureBuilder<String>(
-        future: sb.storage.from('photos').createSignedUrl(path, 3600),
-        builder: (_, s) {
-          if (s.hasError) {
-            return Container(
-              height: 100,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text('Fotoğraf süresi dolmuş veya kaldırılmış'),
-            );
-          }
-          if (!s.hasData) {
-            return const SizedBox(height: 180, child: Center(child: CircularProgressIndicator()));
-          }
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.network(s.data!, height: 220, width: double.infinity, fit: BoxFit.cover),
-          );
-        },
-      );
-}
+  const
