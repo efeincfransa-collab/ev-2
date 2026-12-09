@@ -14,11 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -34,7 +31,6 @@ jobs:
           rm -f test/widget_test.dart
           flutter pub add supabase_flutter image_picker path_provider shared_preferences flutter_local_notifications:^18.0.1
 
-          # Ana ekrana eklenince görünecek ad ve açıklama
           sed -i 's#<title>ev_isleri</title>#<title>Ev İşleri</title>#; s#content="ev_isleri"#content="Ev İşleri"#; s#A new Flutter project\.#Ev işleri takip ve puan yarışı#' web/index.html
           sed -i 's#"name": "ev_isleri"#"name": "Ev İşleri"#; s#"short_name": "ev_isleri"#"short_name": "Ev İşleri"#; s#A new Flutter project\.#Ev işleri takip ve puan yarışı#' web/manifest.json
 
@@ -46,5 +42,12 @@ jobs:
         with:
           path: tmp_app/build/web
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
