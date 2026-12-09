@@ -1,5 +1,4 @@
-name: Web Yayinla
-
+name: Deploy Web
 on:
   workflow_dispatch:
   push:
@@ -11,36 +10,41 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: pages
+  cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-      - name: Web Derle
-        run: |
-          flutter create --org com.aile --project-name ev_isleri --platforms web tmp_web
-          cp main.dart tmp_web/lib/main.dart
-          cd tmp_web
-          rm -f test/widget_test.dart
-          flutter pub add supabase_flutter image_picker shared_preferences
-          flutter build web --release --base-href "/ev-2/"
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: tmp_web/build/web
-
   deploy:
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Web sürümünü derle
+        run: |
+          flutter create --org com.aile --project-name ev_isleri --platforms web tmp_app
+          cp main.dart tmp_app/lib/main.dart
+          cd tmp_app
+          rm -f test/widget_test.dart
+          flutter pub add supabase_flutter image_picker path_provider shared_preferences flutter_local_notifications:^18.0.1
+
+          # Ana ekrana eklenince görünecek ad ve açıklama
+          sed -i 's#<title>ev_isleri</title>#<title>Ev İşleri</title>#; s#content="ev_isleri"#content="Ev İşleri"#; s#A new Flutter project\.#Ev işleri takip ve puan yarışı#' web/index.html
+          sed -i 's#"name": "ev_isleri"#"name": "Ev İşleri"#; s#"short_name": "ev_isleri"#"short_name": "Ev İşleri"#; s#A new Flutter project\.#Ev işleri takip ve puan yarışı#' web/manifest.json
+
+          flutter build web --release --base-href /ev-2/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: tmp_app/build/web
+
+      - id: deployment
         uses: actions/deploy-pages@v4
