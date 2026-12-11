@@ -27,6 +27,7 @@ jobs:
         run: |
           flutter create --org com.aile --project-name ev_isleri --platforms web tmp_app
           cp main.dart tmp_app/lib/main.dart
+          cp OneSignalSDKWorker.js tmp_app/web
           cd tmp_app
           rm -f test/widget_test.dart
           flutter pub add supabase_flutter image_picker path_provider shared_preferences flutter_local_notifications:^18.0.1
