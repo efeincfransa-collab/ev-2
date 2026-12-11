@@ -27,14 +27,14 @@ jobs:
         run: |
           flutter create --org com.aile --project-name ev_isleri --platforms web tmp_app
           cp main.dart tmp_app/lib/main.dart
-          cp OneSignalSDKWorker.js tmp_app/web
+          cp OneSignalSDKWorker.js tmp_app/web/
           cd tmp_app
           rm -f test/widget_test.dart
           flutter pub add supabase_flutter image_picker path_provider shared_preferences flutter_local_notifications:^18.0.1
 
           sed -i 's#<title>ev_isleri</title>#<title>Ev İşleri</title>#; s#content="ev_isleri"#content="Ev İşleri"#; s#A new Flutter project\.#Ev işleri takip ve puan yarışı#' web/index.html
           sed -i 's#"name": "ev_isleri"#"name": "Ev İşleri"#; s#"short_name": "ev_isleri"#"short_name": "Ev İşleri"#; s#A new Flutter project\.#Ev işleri takip ve puan yarışı#' web/manifest.json
-
+           sed -i '/<head>/r ../onesignal.html' web/index.html
           flutter build web --release --base-href /ev-2/
 
       - uses: actions/configure-pages@v5
